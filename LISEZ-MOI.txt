@@ -1,0 +1,22 @@
+Borne « Les maths derrière les jeux vidéo » – installation sur tablette
+
+1. Déposer le dossier « borne » à la racine du dépôt GitHub du site
+   (à côté de index.html). Adresse : https://visualmaths.ch/borne/
+
+2. Sur la tablette, AVEC internet :
+   - ouvrir l'adresse dans Safari (iPad) ou Chrome (Android) ;
+   - attendre que la page d'accueil s'affiche (environ 6 Mo) ;
+   - iPad : bouton Partager → « Sur l'écran d'accueil »
+     Android : menu ⋮ → « Ajouter à l'écran d'accueil » / « Installer l'application » ;
+   - ouvrir la borne depuis la nouvelle icône « Jeux matu » une fois.
+
+3. Test : passer la tablette en mode avion, rouvrir l'icône. Tout doit fonctionner
+   (jeux, musique, classements).
+
+Conseils pour le stand
+   - Toujours ouvrir la borne par l'icône (les classements y sont enregistrés).
+   - iPad : Réglages → Accessibilité → Accès guidé (3 clics sur le bouton pour verrouiller).
+   - Réglages → Luminosité et affichage → Verrouillage automatique : Jamais.
+   - Rouvrir l'icône une fois avec internet la veille (l'iPad peut vider la mémoire
+     d'une app web inutilisée pendant plusieurs semaines).
+   - Remise à zéro : 3 s sur le titre d'un classement (un jeu) ou 3 s sur le logo (les deux).
