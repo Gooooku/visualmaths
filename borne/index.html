@@ -98,8 +98,9 @@ html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink); font-f
 @keyframes tpop{ from{ transform:scale(.4); opacity:0; } }
 #play.split iframe{ width:73%; }
 #side{ display:none; position:absolute; right:0; top:0; bottom:0; width:27%; background:#0b1030; border-left:1px solid rgba(255,255,255,.12); padding:clamp(12px, 2.4vmin, 30px); overflow:hidden; }
-#play.split #side{ display:flex; flex-direction:column; gap:clamp(6px, 1.2vmin, 14px); }
-@media (max-aspect-ratio: 1/1){ #play.split iframe{ width:100%; height:60%; } #play.split #side{ left:0; width:100%; top:60%; border-left:0; border-top:1px solid rgba(255,255,255,.12); display:grid; grid-template-columns:1fr 1fr; align-content:start; } #side svg, #side p, #side .k{ grid-column:1 / -1; } #side svg{ display:none; } }
+#play.split #side{ display:block; }
+#sideIn{ display:flex; flex-direction:column; gap:clamp(6px, 1.2vmin, 14px); transform-origin:0 0; }
+@media (max-aspect-ratio: 1/1){ #play.split iframe{ width:100%; height:60%; } #play.split #side{ left:0; width:100%; top:60%; border-left:0; border-top:1px solid rgba(255,255,255,.12); } #sideIn{ display:grid; grid-template-columns:1fr 1fr; align-content:start; } #side svg, #side p, #side .k, #side .k2, #side .chs{ grid-column:1 / -1; } #side svg{ display:none; } }
 #side .k{ font-family:Jost, sans-serif; font-variant:small-caps; text-transform:lowercase; letter-spacing:.1em; color:var(--mg); font-size:clamp(16px, 2.6vmin, 30px); }
 #side p{ margin:0; font-size:clamp(13px, 2vmin, 22px); font-weight:600; line-height:1.3; }
 #side svg{ width:100%; height:auto; max-height:19vh; flex:none; }
@@ -107,10 +108,12 @@ html,body{ margin:0; height:100%; background:var(--bg); color:var(--ink); font-f
 #side .f{ font-family:'STIX Two Text', Cambria, 'Times New Roman', serif; font-style:italic; color:var(--yl); font-size:clamp(13px, 2.4vmin, 28px); font-weight:600; display:flex; align-items:center; flex-wrap:wrap; gap:.25em; }
 .fr{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.15; font-size:.92em; margin:0 .1em; } .fr > span + span{ border-top:1.5px solid currentColor; padding-top:.05em; }
 #side .k2{ font-size:clamp(11px, 1.6vmin, 17px); color:var(--muted); font-weight:700; margin-top:.3em; }
-#side .ch{ display:flex; align-items:center; gap:.6em; font-size:clamp(13px, 2vmin, 23px); font-weight:800; padding:.2em .6em; border-radius:12px; opacity:.35; transition:all .15s; }
-#side .ch i{ width:.8em; height:.8em; border-radius:50%; background:currentColor; }
+#side .chs{ display:grid; grid-template-columns:repeat(3, 1fr); gap:clamp(4px, .8vmin, 10px); }
+#side .ch{ display:flex; flex-direction:column; align-items:center; text-align:center; font-size:clamp(12px, 1.8vmin, 21px); font-weight:800; padding:.3em .2em; border-radius:12px; border:2px solid currentColor; opacity:.35; transition:all .15s; } #side .ch b{ font-family:'STIX Two Text', serif; font-style:italic; font-size:1.15em; }
+
 #ch1{ color:var(--gr); } #ch2{ color:var(--yl); } #ch3{ color:var(--red); }
-#side .ch.on{ opacity:1; background:rgba(255,255,255,.08); transform:scale(1.04); }
+#side .ch.on{ opacity:1; background:rgba(255,255,255,.1); transform:scale(1.05); }
+@media (max-height: 760px){ #side svg{ max-height:14vh; } }
 /* fin */
 #end{ background:rgba(4,6,22,.88); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); z-index:5; }
 #end .box{ position:absolute; inset:clamp(10px, 3vmin, 48px); display:grid; grid-template-columns:1fr 1fr; gap:clamp(14px, 3vmin, 40px); align-items:center; }
@@ -196,7 +199,7 @@ small.tb{ font-size:.55em; color:var(--muted); font-weight:700; } #mini .r.me sm
 </div></section>
 
 <section class="scr" id="play"><iframe id="gf" title="Jeu" allow="autoplay"></iframe>
-  <aside id="side"><div class="k">les maths du jeu</div>
+  <aside id="side"><div id="sideIn"><div class="k">les maths du jeu</div>
     <p>Chaque <b style="color:var(--cy)">tir</b> est une droite, chaque <b style="color:#c9a27e">astéroïde</b> un cercle. Où se coupent-ils ?</p>
     <svg viewBox="0 0 300 190"><rect width="300" height="190" rx="14" fill="#060920"/><line x1="20" y1="95" x2="280" y2="95" stroke="#3a4470" stroke-width="2"/><line x1="150" y1="8" x2="150" y2="182" stroke="#3a4470" stroke-width="2"/>
       <circle cx="150" cy="95" r="65" fill="rgba(107,90,74,.45)" stroke="#a89077" stroke-width="3"/><line x1="20" y1="127.5" x2="259" y2="8" stroke="#3ee6ff" stroke-width="3"/>
@@ -207,8 +210,8 @@ small.tb{ font-size:.55em; color:var(--muted); font-weight:700; } #mini .r.me sm
     <div class="st"><span>④ Les solutions</span><b class="f">x = <span class="fr"><span>−2,5 ± √100</span><span>2 · 1,25</span></span> = <span class="fr"><span>−2,5 ± 10</span><span>2,5</span></span></b><b class="f">x₁ = 3 &nbsp;;&nbsp; x₂ = −5</b></div>
     <div class="st"><span>⑤ Les points, avec y = ½x + 2,5</span><b class="f"><span style="color:#ffd23f">(3 ; 4)</span> et <span style="color:#ff2d95">(−5 ; 0)</span></b><span>Le tir entre et ressort de l’astéroïde : <b style="color:var(--gr)">touché !</b></span></div>
     <div class="k2">en direct, l’astéroïde dans ta ligne de tir :</div>
-    <div class="ch" id="ch1"><i></i>Δ &gt; 0 : touché</div><div class="ch" id="ch2"><i></i>Δ = 0 : frôlé</div><div class="ch" id="ch3"><i></i>Δ &lt; 0 : raté</div>
-  </aside><div id="pill"><button id="quit">✕ Quitter</button><button id="pz"><i class="pi"></i>Pause</button><span id="info"></span></div><div id="tup"><div>Temps écoulé !</div></div><div id="rdy"><div class="rb"><div class="rk" id="rK"></div><div class="rt" id="rT"></div><ul id="rL"></ul><button class="btn p" id="rGo">▶ Démarrer</button><div class="cd" id="rCd"></div></div></div><div id="pov"><div class="pb"><div class="pt">Pause</div><button class="btn p" id="pgo">▶ Reprendre</button><button class="btn s" id="pq">Quitter</button></div></div></section>
+    <div class="chs"><div class="ch" id="ch1"><b>Δ &gt; 0</b>touché</div><div class="ch" id="ch2"><b>Δ = 0</b>frôlé</div><div class="ch" id="ch3"><b>Δ &lt; 0</b>raté</div></div>
+  </div></aside><div id="pill"><button id="quit">✕ Quitter</button><button id="pz"><i class="pi"></i>Pause</button><span id="info"></span></div><div id="tup"><div>Temps écoulé !</div></div><div id="rdy"><div class="rb"><div class="rk" id="rK"></div><div class="rt" id="rT"></div><ul id="rL"></ul><button class="btn p" id="rGo">▶ Démarrer</button><div class="cd" id="rCd"></div></div></div><div id="pov"><div class="pb"><div class="pt">Pause</div><button class="btn p" id="pgo">▶ Reprendre</button><button class="btn s" id="pq">Quitter</button></div></div></section>
 
 <section class="scr" id="end"><div class="box">
   <div>
@@ -269,10 +272,15 @@ small.tb{ font-size:.55em; color:var(--muted); font-weight:700; } #mini .r.me sm
   const holdPause = () => { try { $('gf').contentWindow.postMessage({k:'pause', on:true}, '*'); } catch(e){} };
   function stopWait(){ waiting = false; clearInterval(wHold); clearTimeout(wIdle); clearTimeout(cdT); $('rdy').classList.remove('on', 'count'); $('play').classList.remove('wait'); }
   function start(g){ musicOn(g); pvs(false); stopWait(); G = g; ST = null; tupAt = 0; $('tup').classList.remove('on'); $('play').classList.toggle('split', g === 'ast'); endAt = 0; paused = false; pTot = 0; $('pov').classList.remove('on'); $('pz').innerHTML = '<i class="pi"></i>Pause'; clearInterval(poll);
-    $('gf').src = URL_[g]; scr('play'); $('info').textContent = 'Prêt ?'; waiting = true; $('play').classList.add('wait'); const r = RDY[g]; $('rK').textContent = r.k; $('rT').textContent = r.t; $('rL').innerHTML = r.l.map(x => '<li>' + x + '</li>').join(''); $('rdy').classList.add('on');
+    $('gf').src = URL_[g]; scr('play'); $('info').textContent = 'Prêt ?'; waiting = true; $('play').classList.add('wait'); const r = RDY[g]; $('rK').textContent = r.k; $('rT').textContent = r.t; $('rL').innerHTML = r.l.map(x => '<li>' + x + '</li>').join(''); $('rdy').classList.add('on'); fitSoon(); setTimeout(fitSide, 400);
     holdPause(); wHold = setInterval(holdPause, 100); wIdle = setTimeout(home, 60000); }
   function go(){ if (!waiting || cdT) return; clearTimeout(wIdle); $('rdy').classList.add('count'); let n = 3; const tick = () => { if (!waiting) return; if (n > 0){ $('rCd').textContent = n; n--; cdT = setTimeout(tick, 700); } else { cdT = null; stopWait(); try { $('gf').contentWindow.postMessage({k:'pause', on:false}, '*'); } catch(e){} gStart = performance.now(); idleT = Date.now(); poll = setInterval(watch, 200); try { $('gf').focus(); $('gf').contentWindow.focus(); } catch(e){} } }; tick(); }
   $('rGo').onclick = go;
+  function fitSide(){ const sd = $('side'), si = $('sideIn'); if (!sd || getComputedStyle(sd).display === 'none') return; si.style.transform = ''; si.style.width = '';
+    const cs = getComputedStyle(sd), avail = sd.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); let z = 1;
+    for (let k = 0; k < 5; k++){ const h = si.scrollHeight; if (h*z <= avail + .5) break; z = Math.max(.45, z*avail/(h*z)*.985); si.style.width = (100/z) + '%'; si.style.transform = 'scale(' + z + ')'; } }
+  const fitSoon = () => requestAnimationFrame(() => requestAnimationFrame(fitSide));
+  addEventListener('resize', fitSoon); addEventListener('orientationchange', () => setTimeout(fitSide, 300)); try { document.fonts.ready.then(fitSoon); } catch(e){}
   document.querySelectorAll('.gc').forEach(c => c.addEventListener('click', () => start(c.dataset.g)));
   $('quit').onclick = home; $('pz').onclick = () => setPause(!paused); $('pgo').onclick = () => setPause(false); $('pq').onclick = home; $('toHome').onclick = home; $('again').onclick = () => start(G);
   let ST = null; addEventListener('message', e => { if (e.data && e.data.k === 'st' && e.source === $('gf').contentWindow) ST = e.data; });
