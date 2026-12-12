@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icone.svg">
+<meta name="theme-color" content="#0b1024">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VisualMaths — Théorie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#0a0f22; --bg2:#1a2150; --card:rgba(255,255,255,.05); --cardHover:rgba(255,255,255,.08); --stroke:rgba(255,255,255,.12);
+  --ink:#eef1ff; --muted:#9aa3cc; --x:#ff7a85; --y:#5ee3a1; --z:#6fa8ff; --theo:#b69cff; --acc:#3ee6ff;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg1:#f4f6ff; --bg2:#dfe4fb; --card:rgba(255,255,255,.75); --cardHover:#fff; --stroke:rgba(20,26,58,.1);
+    --ink:#141a3a; --muted:#5a6390; --x:#e2404f; --y:#12a36a; --z:#2f6fe0; --theo:#7c4ddb; --acc:#0098c7;
+    color-scheme: light;
+  }
+}
+:root{ box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+*,*::before,*::after{ box-sizing:inherit; }
+html{ background:var(--bg1); }
+body{ margin:0; min-height:100vh; color:var(--ink); font-family:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:radial-gradient(110% 70% at 80% 0%, var(--bg2) 0%, var(--bg1) 60%) fixed, var(--bg1); }
+.wrap{ max-width:1180px; margin:0 auto; padding:0 24px 64px; }
+header{ padding:48px 0 12px; }
+.kicker{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.kicker i{ width:28px; height:4px; border-radius:99px; background:linear-gradient(90deg, var(--x), var(--y), var(--z)); }
+h1{ margin:14px 0 0; font-size:clamp(40px, 6vw, 72px); line-height:1; letter-spacing:-.035em; font-weight:800; }
+h1 span{ background:linear-gradient(90deg, var(--acc), var(--theo)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.lead{ margin:18px 0 0; max-width:38em; font-size:17px; line-height:1.6; color:var(--muted); }
+.chapter{ margin-top:48px; }
+.chap-head{ margin-bottom:18px; }
+.chap-num{ font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--acc); }
+.chap-head h2{ margin:4px 0 0; font-size:26px; letter-spacing:-.02em; }
+.chap-head p{ margin:4px 0 0; color:var(--muted); font-size:15px; }
+.grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:20px; }
+.card{ position:relative; display:flex; flex-direction:column; border-radius:20px; overflow:hidden; border:1px solid var(--stroke); background:var(--card);
+  color:inherit; text-decoration:none; transition:transform .25s ease, background .25s, box-shadow .25s; }
+.card:hover{ transform:translateY(-4px); background:var(--cardHover); box-shadow:0 18px 40px rgba(0,0,0,.28); }
+.card:focus-visible{ outline:3px solid var(--acc); outline-offset:3px; }
+.thumb{ position:relative; aspect-ratio:16/9; overflow:hidden; background:#0a0f22; }
+.thumb img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease; }
+.card:hover .thumb img{ transform:scale(1.05); }
+.play{ position:absolute; inset:0; display:grid; place-items:center; opacity:0; transition:opacity .25s; background:linear-gradient(180deg, rgba(10,15,34,0) 30%, rgba(10,15,34,.55)); }
+.play span{ width:58px; height:58px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.92); color:#0a0f22; font-size:22px; padding-left:4px; box-shadow:0 8px 24px rgba(0,0,0,.35); }
+.card:hover .play, .card:focus-visible .play{ opacity:1; }
+.num{ position:absolute; left:12px; top:12px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:14px;
+  background:rgba(10,15,34,.7); color:#fff; }
+.body{ padding:16px 18px 18px; display:flex; flex-direction:column; gap:8px; flex:1; }
+.meta{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.tag{ padding:4px 9px; border-radius:99px; color:var(--theo); background:color-mix(in srgb, var(--theo) 16%, transparent); }
+.card h3{ margin:0; font-size:19px; line-height:1.25; letter-spacing:-.01em; }
+.card p{ margin:0; color:var(--muted); font-size:14.5px; line-height:1.45; }
+footer{ margin-top:56px; padding:22px 16px 6px; border-top:1px solid color-mix(in srgb, var(--muted) 25%, transparent); color:var(--muted); font-size:13px; line-height:1.55; text-align:center; }
+footer p{ margin:0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker"><i></i>Outils de présentation</div>
+    <h1>Visual<span>Maths</span> · Théorie</h1>
+    <p class="lead">Des animations 3D à faire avancer étape par étape en classe&nbsp;: flèche → ou espace pour avancer, ← pour revenir, glisser pour faire tourner.</p>
+  </header>
+  <main>
+    <section class="chapter">
+      <div class="chap-head">
+        <div class="chap-num">Chapitre</div>
+        <h2>Géométrie de l’espace</h2>
+        <p>Volumes des solides</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="pyramide.html">
+          <div class="thumb"><img src="thumb-pyramide.jpg" alt="" loading="lazy"><div class="play"><span>▶</span></div><div class="num">1</div></div>
+          <div class="body">
+            <div class="meta"><span class="tag">Théorie</span></div>
+            <h3>Le volume d’une pyramide</h3>
+            <p>Pourquoi un tiers&nbsp;? Un cube découpé en 3 pyramides identiques, puis le passage à toutes les pyramides.</p>
+          </div>
+        </a>
+        <a class="card" href="cone.html">
+          <div class="thumb"><img src="thumb-cone.jpg" alt="" loading="lazy"><div class="play"><span>▶</span></div><div class="num">2</div></div>
+          <div class="body">
+            <div class="meta"><span class="tag">Théorie</span></div>
+            <h3>Le volume d’un cône</h3>
+            <p>Trois cônes versés dans un cylindre de même base et de même hauteur le remplissent exactement.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>VisualMaths – conçu par D.R, enseignant de mathématiques</p>
+    <p>Réalisé avec l’aide de l’IA (Claude, Anthropic)</p>
+  </footer>
+</div>
+</body>
+</html>
