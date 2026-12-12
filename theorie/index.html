@@ -29,7 +29,11 @@ html{ background:var(--bg1); }
 body{ margin:0; min-height:100vh; color:var(--ink); font-family:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   background:radial-gradient(110% 70% at 80% 0%, var(--bg2) 0%, var(--bg1) 60%) fixed, var(--bg1); }
 .wrap{ max-width:1180px; margin:0 auto; padding:0 24px 64px; }
-header{ padding:48px 0 12px; }
+header{ display:grid; grid-template-columns:1fr minmax(0, 560px); align-items:center; gap:32px; padding:48px 0 12px; }
+.hero{ margin:0; position:relative; }
+.hero img{ display:block; width:100%; height:auto; border-radius:22px; border:1px solid var(--stroke); box-shadow:0 24px 60px rgba(0,0,0,.35); }
+.hero::before{ content:''; position:absolute; inset:-18px; z-index:-1; border-radius:32px; background:radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--acc) 35%, transparent), transparent 70%); filter:blur(18px); }
+@media (max-width: 860px){ header{ grid-template-columns:1fr; gap:24px; padding-top:32px; } }
 .kicker{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .kicker i{ width:28px; height:4px; border-radius:99px; background:linear-gradient(90deg, var(--x), var(--y), var(--z)); }
 h1{ margin:14px 0 0; font-size:clamp(40px, 6vw, 72px); line-height:1; letter-spacing:-.035em; font-weight:800; }
@@ -65,9 +69,12 @@ footer p{ margin:0 0 6px; }
 <body>
 <div class="wrap">
   <header>
-    <div class="kicker"><i></i>Outils de présentation</div>
-    <h1>Visual<span>Maths</span> · Théorie</h1>
-    <p class="lead">Des animations 3D à faire avancer étape par étape en classe&nbsp;: flèche → ou espace pour avancer, ← pour revenir, glisser pour faire tourner.</p>
+    <div class="intro">
+      <div class="kicker"><i></i>Outils de présentation</div>
+      <h1>Visual<span>Maths</span> · Théorie</h1>
+      <p class="lead">Des animations 3D à faire avancer étape par étape en classe&nbsp;: flèche → ou espace pour avancer, ← pour revenir, glisser pour faire tourner.</p>
+    </div>
+    <figure class="hero"><img src="hero-theorie.jpg" alt="Une salle de classe avec un cours de maths projeté sur un tableau interactif" width="1120" height="630"></figure>
   </header>
   <main>
     <section class="chapter">
