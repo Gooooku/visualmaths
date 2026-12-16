@@ -96,6 +96,11 @@ button:disabled{ opacity:.35; cursor:default; }
 .sw.b{ background:var(--c2); } .sw.l{ background:var(--c1); } .sw.t{ background:var(--c3); }
 .kv{ display:grid; gap:.25em; font-size:1.35em; font-variant-numeric:tabular-nums; }
 .kv b{ color:var(--c2); }
+.cy{ color:var(--c2); }
+.kv.al{ margin:.1em 0 .2em; }
+.def p.nt{ margin:0 0 .3em; font-size:.8em; line-height:1.3; color:var(--muted); }
+.head{ min-height:0; }
+.kv.al .fr{ font-size:.85em; }
 </style>
 </head>
 <body>
@@ -312,9 +317,7 @@ const R90 = Math.PI / 2;
     { pts: [B, refl(B, Cc, A), Cc], parent: 0, h: [B, Cc], fold, role: 'l' },
     { pts: [Cc, refl(Cc, A, B), A], parent: 0, h: [Cc, A], fold, role: 'l' }
   ]);
-}
-
-// --- cylindre : la face latérale se déroule, les disques se rabattent
+}// --- cylindre : la face latérale se déroule, les disques se rabattent
 function surfObj(key, NU, NV, fn, extra){
   const root = new THREE.Group(); scene.add(root); const inner = new THREE.Group(); root.add(inner);
   const g = new THREE.BufferGeometry(), pos = new Float32Array((NU + 1) * (NV + 1) * 3);
@@ -377,6 +380,53 @@ function placeDisk(d, P, nIn, eOut, phi, r){
   disk(o, r).role = 'b';
   finishCentering(o);
 }
+// cône tronqué : la face latérale devient une portion de couronne
+{ const R = .8, G = 2.0, g0 = 1.0, r = R * g0 / G;
+  const geo = (t) => { const rho = R + (G - R) * t; return { ga: Math.asin(Math.min(1, rho / G)), span: 2 * Math.PI * R / rho }; };
+  const fr = (u, v, t, out) => { const { ga, span } = geo(t); const az = (u - .5) * span + Math.PI / 2, s = g0 + v * (G - g0);
+    out.set(s * Math.sin(ga) * Math.cos(az), -s * Math.cos(ga), s * Math.sin(ga) * Math.sin(az)); return out; };
+  const o = surfObj('tcone', 72, 6, fr, (o, t) => {
+    const { ga } = geo(t), az = Math.PI / 2;
+    const at = s => V(s * Math.sin(ga) * Math.cos(az), -s * Math.cos(ga), s * Math.sin(ga) * Math.sin(az));
+    const eOut = at(1).normalize();
+    const n1 = eOut.clone().cross(V(1, 0, 0)).normalize(); if (n1.y > 0) n1.negate();
+    // grande base (en bas)
+    { const P = at(G); const w = V(0, 0, -1).lerp(eOut, t).normalize(); const nn = V(0, -1, 0).lerp(n1, t).normalize();
+      o.disks[0].position.copy(P).addScaledVector(w, R); o.disks[0].quaternion.setFromUnitVectors(V(0, 0, 1), nn); }
+    // petite base (en haut) : se rabat vers l'apex
+    { const P = at(g0); const w = V(0, 0, -1).lerp(eOut.clone().negate(), t).normalize(); const nn = V(0, 1, 0).lerp(n1.clone().negate(), t).normalize();
+      o.disks[1].position.copy(P).addScaledVector(w, r); o.disks[1].quaternion.setFromUnitVectors(V(0, 0, 1), nn); }
+  });
+  disk(o, R).role = 'b'; disk(o, r).role = 't';
+  finishCentering(o);
+}
+// cône coupé en biais : bande dont le bord intérieur est une courbe + disque + ellipse
+{ const R = .8, G = 2.0, ga0 = Math.asin(R / G), d0 = .95, m = -.65;
+  const s0 = u => d0 / (Math.cos(ga0) + m * Math.sin(ga0) * Math.cos((u - .5) * 2 * Math.PI));
+  const geo = t => { const rho = R + (G - R) * t; return { ga: Math.asin(Math.min(1, rho / G)), span: 2 * Math.PI * R / rho }; };
+  const f = (u, v, t, out) => { const { ga, span } = geo(t); const az = (u - .5) * span + Math.PI / 2, a = s0(u), s = a + v * (G - a);
+    out.set(s * Math.sin(ga) * Math.cos(az), -s * Math.cos(ga), s * Math.sin(ga) * Math.sin(az)); return out; };
+  // section (état fermé) exprimée dans un repère local accroché au point avant
+  const at0 = (s, u) => { const az = (u - .5) * 2 * Math.PI + Math.PI / 2; return V(s * Math.sin(ga0) * Math.cos(az), -s * Math.cos(ga0), s * Math.sin(ga0) * Math.sin(az)); };
+  const Pf0 = at0(s0(.5), .5), Q = []; for (let i = 0; i < 96; i++){ const u = i / 96; Q.push(at0(s0(u), u)); }
+  const cen = Q.reduce((a, b) => a.clone().add(b), V(0, 0, 0)).multiplyScalar(1 / Q.length);
+  const ex = V(1, 0, 0), w0 = cen.clone().sub(Pf0); w0.x = 0; w0.normalize();
+  const shp = new THREE.Shape(Q.map(q => new THREE.Vector2(q.clone().sub(Pf0).dot(ex), q.clone().sub(Pf0).dot(w0))));
+  const o = surfObj('cbiais', 72, 8, f, (o, t) => {
+    const { ga } = geo(t), at = s => V(0, -s * Math.cos(ga), s * Math.sin(ga));
+    const eOut = at(1).normalize();
+    const n1 = eOut.clone().cross(V(1, 0, 0)).normalize(); if (n1.y > 0) n1.negate();
+    { const P = at(G); const w = V(0, 0, -1).lerp(eOut, t).normalize(); const nn = V(0, -1, 0).lerp(n1, t).normalize();
+      o.disks[0].position.copy(P).addScaledVector(w, R); o.disks[0].quaternion.setFromUnitVectors(V(0, 0, 1), nn); }
+    { const P = at(s0(.5)); const w = w0.clone().lerp(eOut.clone().negate(), t).normalize(); const nz = ex.clone().cross(w);
+      const E = o.disks[1]; E.position.copy(P); E.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, w, nz)); }
+  });
+  disk(o, R).role = 'b';
+  const E = new THREE.Mesh(new THREE.ShapeGeometry(shp, 48), faceMat());
+  E.line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(shp.getPoints(96).map(p => V(p.x, p.y, 0))), lineMat()); E.add(E.line);
+  E.role = 't'; o.inner.add(E); o.disks.push(E);
+  finishCentering(o);
+}
 // sphère : 8 fuseaux qu'on essaie d'aplatir
 { const R = 1, NG = 8;
   const root = new THREE.Group(); scene.add(root); const inner = new THREE.Group(); root.add(inner);
@@ -405,9 +455,19 @@ function placeDisk(d, P, nIn, eOut, phi, r){
   SOL.sphere = o; finishCentering(o);
 }
 
-// arc de l'angle α du secteur (cône)
-{ const o = SOL.cone, al = 2 * Math.PI * .7 / 1.8, pts = []; for (let i = 0; i <= 48; i++){ const a = Math.PI / 2 + (i / 48 - .5) * al; pts.push(V(.38 * Math.cos(a), .01, .38 * Math.sin(a))); }
-  o.arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); o.inner.add(o.arc); }
+// angle α du secteur (cône) : secteur coloré + arc, rayon du disque
+{ const o = SOL.cone, al = 2 * Math.PI * .7 / 1.8, ra = .5, pts = [], pos = [];
+  for (let i = 0; i <= 48; i++){ const a = Math.PI / 2 + (i / 48 - .5) * al; pts.push(V(ra * Math.cos(a), .012, ra * Math.sin(a))); }
+  for (let i = 0; i < 48; i++) pos.push(0, .01, 0, pts[i].x, .01, pts[i].z, pts[i + 1].x, .01, pts[i + 1].z);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  o.wedge = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); o.inner.add(o.wedge);
+  o.arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); o.inner.add(o.arc);
+  // rayon r du disque (une fois à plat : centre en (0, 0, g + r))
+  o.rad = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, .015, 1.8 + .7), V(.7 * Math.cos(-.5), .015, 1.8 + .7 + .7 * Math.sin(-.5))]), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); o.inner.add(o.rad);
+  // génératrice g : bord droit du secteur
+  const ae = Math.PI / 2 - al / 2;
+  o.gen = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0, .015, 0), V(1.8 * Math.cos(ae), .015, 1.8 * Math.sin(ae))]), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })); o.inner.add(o.gen);
+  o.ae = ae; }
 
 // =========================== étapes ===========================
 const D = (...p) => p.map(x => `<p>${x}</p>`).join('');
@@ -422,7 +482,9 @@ const STEPS = [
   { part: 1, key: 'pyr', k: 'Polyèdre', h: 'La pyramide à base carrée', d: D(`1 base carrée et 4 faces latérales triangulaires.`) },
   { part: 1, key: 'tetra', k: 'Polyèdre', h: 'Le tétraèdre régulier', d: D(`4 triangles équilatéraux.`) },
   { part: 1, key: 'cyl', k: 'Corps rond', h: 'Le cylindre', d: D(`2 disques et une face latérale qui se déroule en <b>rectangle</b>.`) },
-  { part: 1, key: 'cone', k: 'Corps rond', h: 'Le cône', d: D(`1 disque et une face latérale qui se déroule en <b>secteur de disque</b>, d'angle α.`) },
+  { part: 1, key: 'cone', k: 'Corps rond', h: 'Le cône', d: D(`1 disque de rayon <i>r</i> et un <b>secteur de disque</b> de rayon <i>g</i> et d'angle <b class="cy">α</b> :`) + `<div class="kv al"><span><b class="cy">α</b> = <span class="fr"><span><i>r</i></span><span><i>g</i></span></span> · 360°</span></div><p class="nt">car l'arc du secteur a la même longueur que le cercle de la base.</p>` },
+  { part: 1, key: 'tcone', k: 'Solide tronqué', h: 'Le cône tronqué', d: D(`2 disques de rayons différents et une face latérale en <b>portion de couronne</b> : un secteur moins un plus petit secteur.`) },
+  { part: 1, key: 'cbiais', k: 'Solide tronqué', h: 'Le cône coupé en biais', d: D(`Coupé par un plan <b>non parallèle</b> à la base : la face latérale se déroule en une bande dont le bord intérieur n'est plus un arc de cercle, et la face coupée est une <b>ellipse</b>.`) },
   { part: 1, key: 'sphere', k: 'Remarque', h: 'La sphère', d: D(`La sphère est une surface <b>non développable</b> : on ne peut pas l'aplatir sans la déchirer ou l'étirer.`, `Les morceaux mis à plat laissent des trous.`) }
 ];
 
@@ -474,7 +536,6 @@ $('fs').onclick = () => { const d = document; if (d.fullscreenElement || d.webki
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const pj = new THREE.Vector3();
 function place(el, v, op, obj){ pj.copy(v); if (obj) pj.applyMatrix4(obj.matrixWorld); pj.project(cam); if (pj.z > 1 || op <= .01){ el.style.opacity = 0; return; } el.style.left = ((pj.x + 1) / 2 * W) + 'px'; el.style.top = ((1 - pj.y) / 2 * H) + 'px'; el.style.opacity = op; }
-const LBa = lbl('α', 'big');
 const ROLE = { b: 'c2', l: 'c1', t: 'c3' };
 let last = performance.now(), lastShown = '';
 function frame(tms){
@@ -504,9 +565,15 @@ function frame(tms){
   if (o.kind === 'poly') o.faces.forEach(f => { setM(f.mesh, ROLE[f.role], .92); f.line.material.color.setHex(C('edge')); f.line.material.opacity = .9; });
   if (o.kind === 'surf'){ setM(o.mesh, 'c1', .92); o.border.material.color.setHex(C('edge')); o.border.material.opacity = .9; o.disks.forEach(d => { setM(d, ROLE[d.role], .95); d.line.material.color.setHex(C('edge')); d.line.material.opacity = .9; }); }
   if (o.kind === 'sph') o.gores.forEach(G => setM(G.m, G.k % 2 ? 'c1' : 'c3', .92));
-  if (o.arc){ o.arc.material.color.setHex(C('c2')); o.arc.material.opacity = st.key === 'cone' ? Math.max(0, (tE - .9) * 10) : 0; }
+  const aop = st.key === 'cone' ? Math.max(0, Math.min(1, (tE - .82) / .16)) : 0;
+  if (o.arc){
+    o.arc.material.color.setHex(C('edge')); o.arc.material.opacity = aop;
+    o.wedge.material.color.setHex(C('c2')); o.wedge.material.opacity = aop * .85;
+    o.rad.material.color.setHex(C('edge')); o.rad.material.opacity = aop;
+    o.gen.material.color.setHex(C('c2')); o.gen.material.opacity = aop;
+  }
   o.root.updateMatrixWorld(true);
-  place(LBa, V(0, .02, .62), st.key === 'cone' ? Math.max(0, (tE - .9) * 10) : 0, o.inner); LBa.style.color = 'var(--c2)';
+  const SC = SOL.cone;
   R.render(scene, cam);
   requestAnimationFrame(frame);
 }
