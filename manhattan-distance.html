@@ -157,6 +157,13 @@ table.cmp th{ font-size:.82em; color:var(--muted); font-weight:700; }
 #a5{ white-space:nowrap !important; font-size:.93em; }
 .card #b4{ white-space:nowrap; font-size:.95em; }
 </style>
+<style id="capfix">
+.stage:has(#voice[aria-pressed="false"]) .caption{ z-index:6; left:2% !important; right:auto !important; width:62.5%; max-width:none !important; top:auto; bottom:calc(4.5% + 6px) !important; box-sizing:border-box; padding:.5em .8em; border-radius:.7em; font-size:clamp(12px, 1.32vw, 30px) !important; line-height:1.32; background:rgba(10,14,40,.9); color:#eef2ff; }
+.stage:has(#voice[aria-pressed="false"]) .caption .bar{ display:none; } .stage:has(#voice[aria-pressed="false"]) .caption:has(#captxt:empty){ visibility:hidden; }
+:root[data-theme="light"] .stage:has(#voice[aria-pressed="false"]) .caption{ background:rgba(255,255,255,.94); color:#141a3a; box-shadow:0 3px 14px rgba(20,26,58,.12); }
+@media (max-aspect-ratio:1/1){ .stage:has(#voice[aria-pressed="false"]) .caption{ left:2% !important; width:96%; bottom:86px !important; font-size:clamp(12px, 3.3vw, 22px) !important; } .stage:has(#voice[aria-pressed="false"]) .card{ top:50.5% !important; } }
+@media (max-height:500px) and (min-aspect-ratio:1/1){ .stage:has(#voice[aria-pressed="false"]) .caption{ bottom:54px !important; font-size:clamp(10.5px, 1.4vw, 13px) !important; line-height:1.25; padding:.35em .7em; } }
+</style>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -267,7 +274,8 @@ table.cmp th{ font-size:.82em; color:var(--muted); font-weight:700; }
     const r = c.getBoundingClientRect(), q = stage.getBoundingClientRect(); return Math.max(d, r.top - q.top - 12); }
   
   function capTop(d){ const c = document.getElementById('caption'); if (!c || !c.querySelector('.keep') || parseFloat(c.style.opacity || 0) < .05) return d; const r = c.getBoundingClientRect(), q = stage.getBoundingClientRect(); return Math.min(d, r.top - q.top - 10); }
-  function area(){ if (portrait()) return { x0:W*.02, x1:W*.98, y0:10, y1:H*.6 }; const low = H <= 500; return { x0:W*.02, x1:W*.645, y0:low ? 10 : Math.max(66, H*.1), y1:low ? H - 58 : H*.945 }; }
+  const capOff = () => { const v = document.getElementById('voice'); return !!v && v.getAttribute('aria-pressed') === 'false'; };
+  function area(){ const co = capOff(); if (portrait()) return { x0:W*.02, x1:W*.98, y0:10, y1:co ? H*.49 : H*.6 }; const low = H <= 500; return { x0:W*.02, x1:W*.645, y0:low ? 10 : Math.max(66, H*.1), y1:low ? H - (co ? 118 : 58) : H*(co ? .795 : .945) }; }
   const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
   const TCM = { '#ffd23f':'#9a6700', '#ff5a6e':'#c62828', '#6dff94':'#0b7a35', '#7dffb0':'#0b7a35', '#3ee6ff':'#0072b5', '#ffb347':'#bf4e00', '#ff8fd0':'#b3166f', '#cfd6ff':'#33406e', '#9aa6d6':'#4f5a85', '#fff':'#141a3a', '#ffffff':'#141a3a', '#ffe08a':'#c98a00', '#fff3b0':'#c98a00', '#ff7a85':'#c62845', '#5ee3a1':'#0b7a4a', '#c77dff':'#7a2bd0' };
   const tc = c => (typeof c === 'string' && isLight() && TCM[c]) || c;
