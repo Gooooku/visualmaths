@@ -253,7 +253,7 @@ table.cmp th{ font-size:.82em; color:var(--muted); font-weight:700; }
   const dBbug = s => -80*(1 - s), dBlog = s => 20*Math.log10(Math.max(s, 1e-4));
   const DW = [2.2, 5.1, 8], distA = T => { let d = 1; DW.forEach((t, i) => { d *= Math.pow(2, sm_((T - D3 - t)/.9)); }); return d; };
   function levelDb(T){ return T < D2 - 1 ? dBbug(slid(T)) : T < K.f1 ? dBlog(slid(T)) : -20*Math.log10(distA(T)); }
-  const PHONE = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch(e){ return false; } })(), DREF = PHONE ? 1 : .8, BED = .1*(PHONE ? 1.5 : 1); function musGain(T){ if (inD(T)) return DREF*Math.pow(10, levelDb(T)/20); if (T >= E1 && T < K.b2 - .35) return DREF*.01; if (T >= K.z) return BED*zSlid(T); return BED; }
+  const PHONE = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch(e){ return false; } })(), DREF = PHONE ? 1 : .42, BED = PHONE ? .15 : .045; function musGain(T){ if (inD(T)) return DREF*Math.pow(10, levelDb(T)/20); if (T >= E1 && T < K.b2 - .35) return DREF*.01; if (T >= K.z) return BED*zSlid(T); return BED; }
   const zSlid = T => 1 - .5*sm_((T - AT('z', 'tu baisses'))/1.2);
   const m_ = x => '<span class="m">' + x + '</span>', nb = x => '<span style="white-space:nowrap">' + x + '</span>';
   const caps = [
